@@ -1,7 +1,7 @@
 // Service Worker for Mind Bonanza
 // Provides an offline fallback without serving stale site content.
 
-const CACHE_VERSION = 'v3.0.0';
+const CACHE_VERSION = 'v3.0.1';
 const CACHE_NAME = `mindbonanza-${CACHE_VERSION}`;
 
 // Keep only the offline fallback. Pages and assets must be fetched fresh so a
