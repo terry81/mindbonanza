@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindful Change Generator | Mind Bonanza</title>
+    <meta name="description" content="Get a random, creative mindfulness idea: something to start, do more, do less or stop entirely. Each idea comes with why it helps and a tiny first step.">
+    <link rel="stylesheet" href="/css/main.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6B46C1;
+            --secondary: #9F7AEA;
+            --text-dark: #2D3748;
+            --text-light: #718096;
+            --bg-light: #F7FAFC;
+            --white: #FFFFFF;
+            --start: #38A169;
+            --more: #3182CE;
+            --less: #DD6B20;
+            --stop: #C53030;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 45%, #d4b8f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-top: 100px;
+            color: var(--text-dark);
+        }
+        .container {
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        header { text-align: center; margin-bottom: 25px; }
+        h1 { color: var(--primary); font-size: 2rem; margin-bottom: 8px; }
+        .subtitle { color: var(--text-light); font-size: 1rem; line-height: 1.6; }
+        .filters { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 25px 0; }
+        .filter {
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: 2px solid #E2E8F0;
+            background: var(--white);
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: none;
+        }
+        .filter:hover { border-color: var(--secondary); }
+        .filter.active { background: var(--primary); border-color: var(--primary); color: var(--white); }
+        .idea-card {
+            position: relative;
+            border-radius: 16px;
+            padding: 35px 30px 30px;
+            background: linear-gradient(135deg, rgba(107,70,193,0.06), rgba(159,122,234,0.1));
+            border-top: 6px solid var(--primary);
+            min-height: 260px;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .idea-card.fading { opacity: 0; transform: translateY(8px); }
+        .idea-card.type-start { border-top-color: var(--start); }
+        .idea-card.type-more { border-top-color: var(--more); }
+        .idea-card.type-less { border-top-color: var(--less); }
+        .idea-card.type-stop { border-top-color: var(--stop); }
+        .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--white);
+            background: var(--primary);
+        }
+        .badge.area { background: #E2E8F0; color: var(--text-dark); }
+        .type-start .badge.type { background: var(--start); }
+        .type-more .badge.type { background: var(--more); }
+        .type-less .badge.type { background: var(--less); }
+        .type-stop .badge.type { background: var(--stop); }
+        .idea-text { font-size: 1.5rem; line-height: 1.4; font-weight: 700; color: var(--text-dark); margin-bottom: 20px; }
+        .idea-section { margin-top: 14px; }
+        .idea-section h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); margin-bottom: 4px; }
+        .idea-section p { line-height: 1.7; color: var(--text-dark); }
+        .placeholder { text-align: center; color: var(--text-light); padding-top: 50px; font-size: 1.1rem; line-height: 1.7; }
+        .placeholder span { display: block; font-size: 3rem; margin-bottom: 10px; }
+        .buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 25px 0 10px; }
+        button.btn-primary, button.btn-secondary {
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button.btn-primary { background: var(--primary); color: var(--white); box-shadow: 0 4px 15px rgba(107,70,193,0.3); }
+        button.btn-primary:hover { background: var(--secondary); transform: translateY(-2px); }
+        button.btn-secondary { background: #E2E8F0; color: var(--text-dark); box-shadow: none; }
+        button.btn-secondary:hover { background: #CBD5E0; }
+        button:disabled { opacity: 0.5; cursor: default; transform: none; }
+        .hint { text-align: center; color: var(--text-light); font-size: 0.85rem; }
+        .status { text-align: center; color: var(--start); font-weight: 600; min-height: 1.4em; margin-top: 8px; font-size: 0.9rem; }
+        .info-box { background: var(--bg-light); padding: 20px; border-radius: 12px; margin-top: 30px; }
+        .info-box h3 { color: var(--primary); margin-bottom: 10px; }
+        .info-box p, .info-box li { color: var(--text-dark); line-height: 1.8; }
+        .info-box ul { padding-left: 20px; }
+        .saved { margin-top: 35px; }
+        .saved h2 { color: var(--primary); font-size: 1.3rem; margin-bottom: 15px; }
+        .saved-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: var(--bg-light);
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+        }
+        .saved-item.type-start { border-left-color: var(--start); }
+        .saved-item.type-more { border-left-color: var(--more); }
+        .saved-item.type-less { border-left-color: var(--less); }
+        .saved-item.type-stop { border-left-color: var(--stop); }
+        .saved-item.done .saved-text { text-decoration: line-through; color: var(--text-light); }
+        .saved-item input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0; }
+        .saved-body { flex: 1; }
+        .saved-text { font-weight: 600; line-height: 1.5; }
+        .saved-meta { font-size: 0.8rem; color: var(--text-light); margin-top: 2px; }
+        .saved-remove { background: none; border: none; color: var(--text-light); cursor: pointer; font-size: 1rem; padding: 2px 6px; box-shadow: none; }
+        .saved-remove:hover { color: var(--stop); }
+        .empty-state { text-align: center; color: var(--text-light); padding: 20px; }
+        .footer { text-align: center; margin-top: 30px; color: var(--text-light); font-size: 0.9rem; }
+        .footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { font-size: 1.5rem; }
+            .idea-card { padding: 25px 20px 20px; }
+            .idea-text { font-size: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+    <nav>
+        <a href="/" class="logo-link" aria-label="Mind Bonanza Home">
+            <div class="logo">🧘 Mind Bonanza</div>
+        </a>
+        <div class="mobile-header-actions">
+            <button class="theme-toggle mobile-theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            <button class="search-toggle mobile-search-toggle" aria-label="Open search" aria-expanded="false">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                </svg>
+            </button>
+            <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+        </div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/blog/">Blog</a></li>
+            <li><a href="/courses/">Courses</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/assets/meditation-timer/">Meditate</a></li>
+            <li>
+                <button class="theme-toggle desktop-theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+            </li>
+            <li>
+                <button class="search-toggle desktop-search-toggle" aria-label="Open search" aria-expanded="false">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </li>
+        </ul>
+    </nav>
+</header>
+
+<!-- Search Modal -->
+<div class="search-modal" id="search-modal" aria-hidden="true" role="dialog" aria-label="Search">
+    <div class="search-modal-overlay"></div>
+    <div class="search-modal-content">
+        <button class="search-close" aria-label="Close search">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+            </svg>
+        </button>
+        <div class="search-input-wrapper">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input type="search" id="search-input" placeholder="Search articles..." autocomplete="off" autofocus>
+        </div>
+        <div class="search-results" id="search-results">
+            <p class="search-hint">Start typing to search...</p>
+        </div>
+    </div>
+</div>
+
+
+    <div class="container">
+        <header>
+            <h1>🎲 Mindful Change Generator</h1>
+            <p class="subtitle">One small, creative change at a time. Get a random idea for something to start, do more, do less or stop entirely, and try it with curiosity.</p>
+        </header>
+
+        <div class="filters" role="group" aria-label="Idea type">
+            <button class="filter active" data-type="all">All ideas</button>
+            <button class="filter" data-type="start">🌱 Start</button>
+            <button class="filter" data-type="more">➕ Do more</button>
+            <button class="filter" data-type="less">➖ Do less</button>
+            <button class="filter" data-type="stop">✋ Stop</button>
+        </div>
+
+        <div class="idea-card" id="ideaCard" aria-live="polite">
+            <div class="placeholder" id="placeholder">
+                <span>✨</span>
+                Take a slow breath, then press <strong>Give me an idea</strong>.
+            </div>
+            <div id="ideaContent" hidden>
+                <div class="badges">
+                    <span class="badge type" id="ideaType"></span>
+                    <span class="badge area" id="ideaArea"></span>
+                </div>
+                <p class="idea-text" id="ideaText"></p>
+                <div class="idea-section">
+                    <h3>Why it helps</h3>
+                    <p id="ideaWhy"></p>
+                </div>
+                <div class="idea-section">
+                    <h3>Tiny first step</h3>
+                    <p id="ideaStep"></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-primary" id="generateBtn">🎲 Give me an idea</button>
+            <button class="btn-secondary" id="saveBtn" disabled>💜 I'll try this</button>
+            <button class="btn-secondary" id="copyBtn" disabled>📋 Copy</button>
+        </div>
+        <p class="hint">Press the space bar for a new idea.</p>
+        <p class="status" id="status" role="status"></p>
+
+        <section class="saved">
+            <h2>My mindful changes</h2>
+            <div id="savedList"></div>
+        </section>
+
+        <div class="info-box">
+            <h3>How to use these ideas</h3>
+            <ul>
+                <li><strong>Pick one, not five.</strong> Small changes tried fully teach you more than big plans left unfinished.</li>
+                <li><strong>Treat it as an experiment.</strong> Try the idea for a day or a week and simply notice what changes in your body, mood and attention.</li>
+                <li><strong>Be gentle.</strong> Forgetting is part of the practice. When you remember, begin again without judgment.</li>
+                <li><strong>Skip freely.</strong> If an idea doesn't fit your life or health, generate another one.</li>
+            </ul>
+            <p style="margin-top: 10px;">Your saved ideas are stored only in this browser and never leave your device.</p>
+        </div>
+
+        <div class="footer">
+            <p>Part of <a href="/">Mind Bonanza</a> — Your journey to mindfulness and inner peace</p>
+        </div>
+    </div>
+
+    <script>
+        const TYPES = {
+            start: { label: 'Start', icon: '🌱' },
+            more: { label: 'Do more', icon: '➕' },
+            less: { label: 'Do less', icon: '➖' },
+            stop: { label: 'Stop', icon: '✋' }
+        };
+
+        const IDEAS = [
+            { id: 's1', type: 'start', area: 'Daily life', text: 'Start a doorway pause: take one conscious breath every time you walk through a door.', why: 'Thresholds become tiny bells of awareness scattered through your day, turning transitions into moments of presence.', step: 'Today, pause at your front door before leaving and notice one sensation in your feet.' },
+            { id: 's2', type: 'start', area: 'Nature', text: 'Start a sky journal: describe the sky in one sentence every day.', why: 'Looking up reconnects you with something vast and ever-changing, and the sentence trains you to see freshly instead of assuming.', step: 'Write tonight\'s sky in under 15 words, without using the word "blue".' },
+            { id: 's3', type: 'start', area: 'Food', text: 'Start greeting your food: look at each meal for five seconds before the first bite.', why: 'A brief pause shifts eating from autopilot to experience and often helps you notice when you are satisfied.', step: 'At your next meal, name three colors on your plate before you pick up your fork.' },
+            { id: 's4', type: 'start', area: 'Senses', text: 'Start a five-sounds arrival ritual: whenever you arrive somewhere, name five sounds you can hear.', why: 'Sound is always in the present moment. Tuning in helps you truly arrive rather than bring the last place with you.', step: 'Right now, close your eyes and count five distinct sounds around you.' },
+            { id: 's5', type: 'start', area: 'Work', text: 'Start a "done list" at the end of each day instead of only a to-do list.', why: 'Noticing what you actually completed counters the brain\'s bias towards what is missing and ends the day with appreciation.', step: 'Before bed, write three things you finished today, however small.' },
+            { id: 's6', type: 'start', area: 'Mind', text: 'Start brushing your teeth with your non-dominant hand.', why: 'An awkward, unfamiliar movement wakes up attention and shows how much of your day runs on habit.', step: 'Try it tonight and notice the urge to switch back, without obeying it.' },
+            { id: 's7', type: 'start', area: 'Rest', text: 'Start a weekly "slow hour" with no plan, no screen and no goal.', why: 'Unstructured time lets the nervous system settle and often brings up creativity and clarity you can\'t schedule.', step: 'Put one hour in your calendar this week and name it "Nothing".' },
+            { id: 's8', type: 'start', area: 'Senses', text: 'Start listening to one album from start to finish, doing nothing else.', why: 'Single-pointed listening is a full meditation in disguise, and music rewards undivided attention.', step: 'Choose an album tonight, lie down and let it play through without touching your phone.' },
+            { id: 's9', type: 'start', area: 'Daily life', text: 'Start a red-light breath: every red light, queue or loading screen is a cue for one slow breath.', why: 'Waiting becomes practice instead of irritation, and you collect dozens of mini-meditations each day.', step: 'Next time you wait for anything, breathe out slowly for a count of six.' },
+            { id: 's10', type: 'start', area: 'Mind', text: 'Start each morning with a wonder question, something you are genuinely curious about.', why: 'Curiosity is the friendly face of attention. It opens the mind instead of bracing it for the day.', step: 'Tomorrow, write one "I wonder..." sentence before looking at your phone.' },
+            { id: 's11', type: 'start', area: 'Senses', text: 'Start collecting one small beautiful thing a day: a photo, a leaf, a sentence or a sound.', why: 'Looking for beauty trains your attention to notice what nourishes you, not only what threatens you.', step: 'Before today ends, capture one beautiful detail you would normally walk past.' },
+            { id: 's12', type: 'start', area: 'Relationships', text: 'Start asking one follow-up question before sharing your own story.', why: 'It shifts you from waiting to talk to really listening, and people feel deeply seen.', step: 'In your next conversation, ask "What was that like for you?" and listen to the full answer.' },
+            { id: 's13', type: 'start', area: 'Body', text: 'Start a one-minute body check-in every time you sit down at your desk.', why: 'Tension builds quietly. A regular scan catches clenched jaws and raised shoulders before they become pain.', step: 'Right now, scan from your forehead to your feet and soften one area that feels tight.' },
+            { id: 's14', type: 'start', area: 'Home', text: 'Start a mindful chore: choose one household task to do slowly and with full attention.', why: 'Chores happen anyway. Turning one into practice brings calm into the ordinary without needing extra time.', step: 'Wash the next dish as if it were the only thing in the world, feeling the water and weight.' },
+            { id: 's15', type: 'start', area: 'Self-compassion', text: 'Start writing a short letter to yourself to open one year from now.', why: 'Speaking to your future self clarifies what you value now and adds kindness across time.', step: 'Write three sentences: what you hope for, what you fear, and what you want to remember.' },
+            { id: 's16', type: 'start', area: 'Nature', text: 'Start a sit spot: visit the same outdoor spot regularly and just watch for ten minutes.', why: 'Returning to one place reveals slow changes in light, birds and seasons, and grounds you in natural time.', step: 'Pick a bench, tree or window this week and sit there for ten quiet minutes.' },
+
+            { id: 'm1', type: 'more', area: 'Relationships', text: 'Leave more silence in conversations: wait two breaths before you reply.', why: 'The pause gives the other person space to finish and gives you time to respond instead of react.', step: 'In your next three conversations, let one breath pass before you speak.' },
+            { id: 'm2', type: 'more', area: 'Body', text: 'Spend more time barefoot on real ground: grass, sand, soil or stone.', why: 'Rich sensations from the soles of your feet draw attention into the body and out of the thinking mind.', step: 'Stand barefoot outside for two minutes and notice temperature and texture.' },
+            { id: 'm3', type: 'more', area: 'Food', text: 'Chew more: give the first three bites of every meal twenty slow chews.', why: 'Slower eating brings out flavor, aids digestion and gives your body time to signal fullness.', step: 'Count the chews on your very next bite and notice how the taste changes.' },
+            { id: 'm4', type: 'more', area: 'Senses', text: 'Look at faraway things more often: every 20 minutes, gaze at something distant for 20 seconds.', why: 'Long-distance gazing relaxes the eyes and tends to widen attention, easing the tunnel vision of screens.', step: 'Look out of the nearest window now and find the farthest thing you can see.' },
+            { id: 'm5', type: 'more', area: 'Mind', text: 'Write by hand more: notes, lists and thoughts on paper.', why: 'Handwriting is slower than typing, which makes you choose words with care and stay with one thought at a time.', step: 'Write tomorrow\'s plan on paper instead of in an app.' },
+            { id: 'm6', type: 'more', area: 'Nature', text: 'Put your hands in soil or water more often: garden, knead dough or wash vegetables slowly.', why: 'Tactile, earthy tasks are naturally absorbing and calming to the nervous system.', step: 'Repot a plant or wash tonight\'s vegetables with full attention to your hands.' },
+            { id: 'm7', type: 'more', area: 'Breath', text: 'Exhale more: make every out-breath a little longer than the in-breath.', why: 'Longer exhales are linked to the body\'s relaxation response, so you can calm down anywhere, invisibly.', step: 'Breathe in for four and out for six, five times, right now.' },
+            { id: 'm8', type: 'more', area: 'Relationships', text: 'Make more real eye contact with people who serve you: cashiers, drivers and waiters.', why: 'Brief genuine connection with strangers lifts mood and reminds you that every role is a person.', step: 'At your next purchase, look up, smile and say thank you like you mean it.' },
+            { id: 'm9', type: 'more', area: 'Work', text: 'Take more walking calls: move while you talk whenever you don\'t need a screen.', why: 'Movement keeps the body engaged, reduces screen time and often makes conversations more relaxed.', step: 'Take your next phone call standing up or walking around the block.' },
+            { id: 'm10', type: 'more', area: 'Self-compassion', text: 'Savor good moments more: when something pleasant happens, stay with it for 15 seconds.', why: 'Lingering on positive experiences helps them leave a deeper mark, balancing the mind\'s negativity bias.', step: 'The next time you feel even slightly good, pause and feel where it lives in your body.' },
+            { id: 'm11', type: 'more', area: 'Rest', text: 'Let in more darkness: dim the lights an hour before bed.', why: 'Lower light signals the body that night is coming and creates a gentle, unhurried end to the day.', step: 'Tonight, switch to one soft lamp or candle for your last hour awake.' },
+            { id: 'm12', type: 'more', area: 'Mind', text: 'Say "I don\'t know" more often, and mean it.', why: 'Admitting uncertainty relieves the pressure to have an opinion on everything and keeps you curious.', step: 'The next time you feel you must answer, try "I don\'t know yet, tell me more."' },
+            { id: 'm13', type: 'more', area: 'Food', text: 'Cook more from scratch: one slow, simple meal a week.', why: 'Cooking engages every sense and turns nourishment into a creative, present-moment ritual.', step: 'Choose one recipe with five ingredients or fewer and cook it this weekend.' },
+            { id: 'm14', type: 'more', area: 'Digital', text: 'Single-task more: keep only one tab or app open while you work on something.', why: 'Every switch has a cost. Staying with one thing deepens focus and leaves you less drained.', step: 'Close every tab except the one you need for the next 25 minutes.' },
+            { id: 'm15', type: 'more', area: 'Body', text: 'Stretch more, slowly, whenever you stand up from sitting.', why: 'Gentle stretching invites you back into your body and releases tension before it settles in.', step: 'Stand up now, reach your arms overhead and take three breaths in the stretch.' },
+            { id: 'm16', type: 'more', area: 'Relationships', text: 'Express gratitude more specifically: say exactly what someone did and how it helped.', why: 'Specific thanks is more meaningful to hear and trains you to notice kindness in detail.', step: 'Send one message today that begins "I really appreciated when you..."' },
+
+            { id: 'l1', type: 'less', area: 'Senses', text: 'Have less background noise: spend one hour a day without music, TV or podcasts.', why: 'Constant input leaves no room to hear your own thoughts and feelings. Silence lets them surface gently.', step: 'Do your next commute or chore in silence and notice what your mind does.' },
+            { id: 'l2', type: 'less', area: 'Mind', text: 'Judge less: notice one judgment each hour and let it pass without voicing it.', why: 'Seeing judgments as passing thoughts loosens their grip and makes room for curiosity and kindness.', step: 'When you next think "that\'s wrong" or "that\'s annoying", silently label it "judging" and breathe.' },
+            { id: 'l3', type: 'less', area: 'Home', text: 'Shop less impulsively: wait 48 hours before buying anything you don\'t need.', why: 'The pause reveals whether a want is real or just a passing urge, and the urge often fades on its own.', step: 'Put one item in a "wait list" note today and look at it again in two days.' },
+            { id: 'l4', type: 'less', area: 'Digital', text: 'Check less: look at email, news and messages only at set times.', why: 'Batching ends the constant low-level vigilance of "anything new?" and returns long stretches of calm.', step: 'Choose three checking times for tomorrow and write them down.' },
+            { id: 'l5', type: 'less', area: 'Daily life', text: 'Rush less: walk and move 10% slower than usual for a day.', why: 'Slowing the body slows the mind, and you start noticing details you have been hurrying past.', step: 'On your next walk, deliberately slow down and feel each heel touch the ground.' },
+            { id: 'l6', type: 'less', area: 'Relationships', text: 'Say yes automatically less: reply "let me check and get back to you".', why: 'A pause between request and answer lets you choose based on your values and energy, not reflex.', step: 'Use the phrase once this week and notice how it feels to decide afterwards.' },
+            { id: 'l7', type: 'less', area: 'Senses', text: 'Photograph less, look more: look at a beautiful scene for 30 seconds before taking a picture.', why: 'Seeing first means the moment is stored in your experience, not just on your phone.', step: 'Next time you reach for your camera, count three slow breaths while you simply look.' },
+            { id: 'l8', type: 'less', area: 'Home', text: 'Keep less on one surface: clear a single table, shelf or windowsill completely.', why: 'An empty surface gives the eyes somewhere to rest and brings a small sense of spaciousness into the home.', step: 'Pick one surface and clear it in the next ten minutes.' },
+            { id: 'l9', type: 'less', area: 'Relationships', text: 'Give less advice: listen to a friend\'s problem without trying to fix it.', why: 'Most people want to be heard more than fixed. Pure listening is a generous and mindful act.', step: 'When someone shares a problem, try "That sounds hard. Tell me more."' },
+            { id: 'l10', type: 'less', area: 'Self-compassion', text: 'Criticize yourself less: speak to yourself the way you would speak to a good friend.', why: 'Harsh self-talk drives stress, while self-compassion makes it easier to learn from mistakes.', step: 'Catch one harsh thought today and rewrite it as a friend would say it.' },
+            { id: 'l11', type: 'less', area: 'Digital', text: 'Compare less: mute or unfollow three accounts that make you feel "not enough".', why: 'Your feed shapes your inner weather. Curating it is a kind act of attention hygiene.', step: 'Scroll for 60 seconds, notice how each post makes you feel and mute the first one that stings.' },
+            { id: 'l12', type: 'less', area: 'Rest', text: 'Plan less: leave one weekend morning completely unscheduled.', why: 'Open time allows you to follow what you actually feel like doing, moment by moment.', step: 'Block next Saturday morning and promise not to fill it in advance.' },
+            { id: 'l13', type: 'less', area: 'Digital', text: 'Be interrupted less: turn off every notification that doesn\'t come from a real person.', why: 'Each ping pulls attention away. Fewer interruptions means more time in deep, peaceful focus.', step: 'Open your notification settings now and switch off three apps.' },
+            { id: 'l14', type: 'less', area: 'Mind', text: 'Complain less: try a 24-hour complaint fast and just notice the urge.', why: 'Watching the urge to complain reveals your habitual reactions and often shows you what you really need.', step: 'For the rest of today, each time you want to complain, take one breath instead.' },
+            { id: 'l15', type: 'less', area: 'Body', text: 'Sit less: stand up every hour and feel your feet on the floor for a few breaths.', why: 'Regular movement breaks re-energize the body and make a natural reminder to return to the present.', step: 'Set a gentle hourly reminder for the rest of today.' },
+            { id: 'l16', type: 'less', area: 'Food', text: 'Drink less caffeine after noon, and enjoy your morning cup fully instead.', why: 'Better sleep supports a calmer mind, and savoring one cup brings more pleasure than drinking many on autopilot.', step: 'Tomorrow, drink your first coffee or tea sitting down, with no screen.' },
+
+            { id: 'x1', type: 'stop', area: 'Food', text: 'Stop eating while standing up or walking.', why: 'Sitting down to eat, even briefly, turns a meal into a real pause instead of fuel on the run.', step: 'For your next snack, sit down and give it your full attention until it is gone.' },
+            { id: 'x2', type: 'stop', area: 'Relationships', text: 'Stop answering "busy" when someone asks how you are.', why: 'The reflexive "busy" reinforces a story of rush. An honest answer invites real connection.', step: 'Next time you\'re asked, pause and describe how you actually feel in one word.' },
+            { id: 'x3', type: 'stop', area: 'Digital', text: 'Stop reaching for your phone in the first 30 minutes after waking.', why: 'The first moments of the day set its tone. Starting with your own mind rather than the world\'s demands is calmer.', step: 'Tonight, put your phone somewhere you can\'t reach from bed.' },
+            { id: 'x4', type: 'stop', area: 'Relationships', text: 'Stop finishing other people\'s sentences.', why: 'Letting people complete their own thoughts is respectful and trains patience and deep listening.', step: 'In your next conversation, notice the urge to jump in and let it go.' },
+            { id: 'x5', type: 'stop', area: 'Work', text: 'Stop multitasking during calls and video meetings.', why: 'Splitting attention makes you less present and less effective. One thing at a time is quietly powerful.', step: 'In your next call, close other windows and keep your hands still.' },
+            { id: 'x6', type: 'stop', area: 'Self-compassion', text: 'Stop apologizing for existing: swap "sorry" for "thank you" where it fits.', why: '"Thanks for waiting" instead of "sorry I\'m late" keeps the honesty while dropping needless shame.', step: 'Catch one unnecessary "sorry" today and rephrase it as thanks.' },
+            { id: 'x7', type: 'stop', area: 'Rest', text: 'Stop scrolling in bed. Keep the bed for rest and closeness.', why: 'A screen-free bed helps the mind associate it with rest, and evenings become softer.', step: 'Tonight, leave your phone charging in another room.' },
+            { id: 'x8', type: 'stop', area: 'Relationships', text: 'Stop keeping score of who did what for whom.', why: 'Score-keeping breeds resentment. Giving freely, within healthy limits, feels lighter for everyone.', step: 'Do one small kind thing today without mentioning it to anyone.' },
+            { id: 'x9', type: 'stop', area: 'Senses', text: 'Stop wearing headphones on one regular walk each week.', why: 'Hearing the world around you brings you back to where you actually are.', step: 'Leave your headphones at home for your next short walk and count the birds you hear.' },
+            { id: 'x10', type: 'stop', area: 'Digital', text: 'Stop reading comment sections.', why: 'Comment sections are designed to provoke. Skipping them protects your mood and your attention.', step: 'The next time you reach the end of an article, close the tab instead of scrolling further.' },
+            { id: 'x11', type: 'stop', area: 'Mind', text: 'Stop saying "I should". Replace it with "I could" or "I choose to".', why: 'Changing the words turns pressure into choice and shows you what you actually want.', step: 'Write down three "shoulds" from today and rewrite each as "I could".' },
+            { id: 'x12', type: 'stop', area: 'Rest', text: 'Stop hitting snooze. Wake with the first alarm and take three breaths before getting up.', why: 'Snoozing fragments sleep and starts the day with resistance. A few mindful breaths start it with intention.', step: 'Tonight, set one alarm only and place it a few steps from your bed.' },
+            { id: 'x13', type: 'stop', area: 'Mind', text: 'Stop replaying the same worry: when it loops a third time, write it down and close the notebook.', why: 'Putting a worry on paper tells the mind it has been captured, so it doesn\'t need to keep repeating it.', step: 'Keep a "worry page" handy and use it the next time a thought repeats.' },
+            { id: 'x14', type: 'stop', area: 'Daily life', text: 'Stop narrating your life to an imagined audience. Live the moment before planning how to tell it.', why: 'Rehearsing stories and posts pulls you out of experience. Presence means being the one living it.', step: 'Next time something funny or lovely happens, wait an hour before telling anyone.' },
+            { id: 'x15', type: 'stop', area: 'Work', text: 'Stop eating lunch at your desk.', why: 'A real break restores attention for the afternoon, and tasting your food is a small daily meditation.', step: 'Tomorrow, take your lunch to a different spot, even just another room.' },
+            { id: 'x16', type: 'stop', area: 'Self-compassion', text: 'Stop checking how many likes your post got.', why: 'Outsourcing your worth to numbers makes the mind restless. Sharing for its own sake feels freer.', step: 'Post something, or nothing, and don\'t look at the reactions until tomorrow.' }
+        ];
+
+        const STORAGE_KEY = 'mindfulChangeGenerator.saved';
+        let activeType = 'all';
+        let deck = [];
+        let current = null;
+
+        const el = id => document.getElementById(id);
+
+        function shuffle(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function buildDeck() {
+            const pool = IDEAS.filter(i => activeType === 'all' || i.type === activeType);
+            deck = shuffle(pool);
+            if (current && deck.length > 1 && deck[deck.length - 1].id === current.id) {
+                deck.unshift(deck.pop());
+            }
+        }
+
+        function nextIdea() {
+            if (deck.length === 0) buildDeck();
+            return deck.pop();
+        }
+
+        function showIdea(idea) {
+            const card = el('ideaCard');
+            card.classList.add('fading');
+            setTimeout(() => {
+                current = idea;
+                card.className = 'idea-card type-' + idea.type;
+                el('placeholder').hidden = true;
+                el('ideaContent').hidden = false;
+                el('ideaType').textContent = TYPES[idea.type].icon + ' ' + TYPES[idea.type].label;
+                el('ideaArea').textContent = idea.area;
+                el('ideaText').textContent = idea.text;
+                el('ideaWhy').textContent = idea.why;
+                el('ideaStep').textContent = idea.step;
+                el('saveBtn').disabled = false;
+                el('copyBtn').disabled = false;
+                updateSaveButton();
+            }, 250);
+        }
+
+        function generate() {
+            el('status').textContent = '';
+            showIdea(nextIdea());
+        }
+
+        function getSaved() {
+            try {
+                const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                return Array.isArray(data) ? data.filter(s => s && IDEAS.some(i => i.id === s.id)) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function setSaved(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {
+                flash('Could not save in this browser.');
+            }
+        }
+
+        function updateSaveButton() {
+            if (!current) return;
+            const isSaved = getSaved().some(s => s.id === current.id);
+            el('saveBtn').textContent = isSaved ? '✓ Saved' : "💜 I'll try this";
+            el('saveBtn').disabled = isSaved;
+        }
+
+        function saveCurrent() {
+            if (!current) return;
+            const list = getSaved();
+            if (list.some(s => s.id === current.id)) return;
+            list.unshift({ id: current.id, done: false, added: Date.now() });
+            setSaved(list);
+            renderSaved();
+            updateSaveButton();
+            flash('Added to your mindful changes.');
+        }
+
+        function copyCurrent() {
+            if (!current) return;
+            const text = TYPES[current.type].label + ': ' + current.text + '\nTiny first step: ' + current.step + '\n\nFrom the Mindful Change Generator: ' + location.origin + '/assets/mindful-change-generator/';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => flash('Copied to clipboard.'), () => flash('Could not copy.'));
+            } else {
+                flash('Copying is not supported in this browser.');
+            }
+        }
+
+        function flash(msg) {
+            el('status').textContent = msg;
+            clearTimeout(flash.timer);
+            flash.timer = setTimeout(() => { el('status').textContent = ''; }, 2500);
+        }
+
+        function renderSaved() {
+            const container = el('savedList');
+            const list = getSaved();
+            container.replaceChildren();
+            if (list.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.textContent = 'No saved ideas yet. When one speaks to you, press "I\'ll try this".';
+                container.appendChild(empty);
+                return;
+            }
+            list.forEach(s => {
+                const idea = IDEAS.find(i => i.id === s.id);
+                const item = document.createElement('div');
+                item.className = 'saved-item type-' + idea.type + (s.done ? ' done' : '');
+
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.checked = !!s.done;
+                box.setAttribute('aria-label', 'Mark as tried');
+                box.addEventListener('change', () => toggleDone(s.id));
+
+                const body = document.createElement('div');
+                body.className = 'saved-body';
+                const text = document.createElement('div');
+                text.className = 'saved-text';
+                text.textContent = idea.text;
+                const meta = document.createElement('div');
+                meta.className = 'saved-meta';
+                meta.textContent = TYPES[idea.type].icon + ' ' + TYPES[idea.type].label + ' · ' + idea.area + (s.done ? ' · Tried ✓' : '');
+                body.append(text, meta);
+
+                const remove = document.createElement('button');
+                remove.className = 'saved-remove';
+                remove.textContent = '✕';
+                remove.setAttribute('aria-label', 'Remove');
+                remove.addEventListener('click', () => removeSaved(s.id));
+
+                item.append(box, body, remove);
+                container.appendChild(item);
+            });
+        }
+
+        function toggleDone(id) {
+            const list = getSaved().map(s => s.id === id ? { ...s, done: !s.done } : s);
+            setSaved(list);
+            renderSaved();
+        }
+
+        function removeSaved(id) {
+            setSaved(getSaved().filter(s => s.id !== id));
+            renderSaved();
+            updateSaveButton();
+        }
+
+        document.querySelectorAll('.filter').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.dataset.type !== activeType) {
+                    document.querySelectorAll('.filter').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    activeType = btn.dataset.type;
+                    buildDeck();
+                }
+                generate();
+            });
+        });
+
+        el('generateBtn').addEventListener('click', generate);
+        el('saveBtn').addEventListener('click', saveCurrent);
+        el('copyBtn').addEventListener('click', copyCurrent);
+
+        document.addEventListener('keydown', e => {
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (e.code === 'Space' && !['input', 'textarea', 'button', 'select', 'a'].includes(tag)) {
+                e.preventDefault();
+                generate();
+            }
+        });
+
+        buildDeck();
+        renderSaved();
+    </script>
+</body>
+</html>
